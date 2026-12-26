@@ -52,7 +52,10 @@
   .empty { color: #94a3b8; text-align: center; padding: 18px 0; }
   footer { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e2e8f0; padding: 10px 20px; display: flex; gap: 10px; align-items: center; font-size: 13px; flex-wrap: wrap; }
   footer .dir { color: #475569; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  footer input[type=text] { flex: none; width: 190px; height: 32px; font-size: 13px; }
+  footer input[type=text] { flex: none; width: 170px; height: 32px; font-size: 13px; }
+  footer select { height: 32px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; padding: 0 6px; background: #fff; }
+  details.raw { margin-top: 6px; font-size: 12px; color: #94a3b8; }
+  details.raw pre { white-space: pre-wrap; word-break: break-all; margin-top: 4px; }
   footer button { height: 32px; padding: 0 12px; font-size: 13px; }
   footer .spacer { flex: 1; }
   footer .ver { color: #94a3b8; font-size: 12px; }
@@ -70,7 +73,7 @@
       <button id="pasteBtn">粘贴</button>
       <button id="parseBtn" class="primary">解析</button>
     </div>
-    <div class="hint">支持单个视频和播放列表批量。下载 YouTube 等境外站需要先开代理,软件会自动跟随系统代理。</div>
+    <div class="hint">支持单个视频和播放列表批量。下载 YouTube 等境外站需要先开代理,软件会自动跟随系统代理。遇到「机器人验证/需要登录」,在底部 Cookie 里选已登录的浏览器。</div>
     <div class="error" id="parseError"></div>
   </section>
 
@@ -88,6 +91,13 @@
   <button id="openDirBtn">打开</button>
   <span>代理</span>
   <input type="text" id="proxy" placeholder="留空=系统代理">
+  <span title="借用浏览器登录态过机器人验证/看需登录内容。选之前先关闭该浏览器;Cookie 只在本机读取,不上传。">Cookie</span>
+  <select id="cookieBrowser" title="借用浏览器登录态过机器人验证/看需登录内容。选之前先关闭该浏览器;Cookie 只在本机读取,不上传。">
+    <option value="">不用</option>
+    <option value="chrome">Chrome</option>
+    <option value="edge">Edge</option>
+    <option value="firefox">Firefox</option>
+  </select>
   <span class="spacer"></span>
   <span class="ver">版权所有 © 小茶软件说</span>
   <span class="ver" id="coreVer">内核 …</span>

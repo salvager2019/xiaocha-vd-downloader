@@ -32,6 +32,7 @@ function fmtDuration(sec) {
   $('saveDir').textContent = settings.saveDir;
   $('saveDir').title = settings.saveDir;
   $('proxy').value = settings.proxy || '';
+  $('cookieBrowser').value = settings.cookieBrowser || '';
   $('coreVer').textContent = 'yt-dlp ' + await window.api.coreVersion();
 })();
 
@@ -43,6 +44,10 @@ $('chooseDirBtn').onclick = async () => {
 $('openDirBtn').onclick = () => window.api.openSaveDir();
 $('proxy').onchange = async () => {
   settings = await window.api.setSettings({ proxy: $('proxy').value.trim() });
+};
+$('cookieBrowser').onchange = async () => {
+  settings = await window.api.setSettings({ cookieBrowser: $('cookieBrowser').value });
+  if ($('cookieBrowser').value) alert('已启用 ' + $('cookieBrowser').value + ' 的登录 Cookie。\n\n注意:解析/下载前请先完全关闭该浏览器,否则 Cookie 文件被占用读不到。Cookie 只在本机读取使用,不会上传;请勿把自己的 Cookie 发给任何人。');
 };
 $('updateBtn').onclick = async () => {
   const btn = $('updateBtn');
@@ -65,11 +70,11 @@ async function parse() {
   if (!url) return;
   const btn = $('parseBtn');
   btn.disabled = true; btn.textContent = '解析中…';
-  $('parseError').textContent = '';
+  $('parseError').innerHTML = '';
   try {
     const r = await window.api.parse(url);
     if (!r.ok) {
-      $('parseError').textContent = '解析失败:' + r.error;
+      $('parseError').innerHTML = '解析失败:' + esc(r.error) + (r.raw ? `<details class="raw"><summary>原始错误</summary><pre>${esc(r.raw)}</pre></details>` : '');
       $('resultCard').style.display = 'none';
       return;
     }
@@ -188,6 +193,7 @@ function renderTasks() {
         ${t.eta ? `<span>剩余 ${esc(t.eta)}</span>` : ''}
         <span>${esc((QUALITIES.find(q => q.v === t.quality) || {}).label || t.quality)}</span>
         ${t.error ? `<span class="err">${esc(t.error)}</span>` : ''}
+        ${t.errorRaw ? `<details class="raw"><summary>原始错误</summary><pre>${esc(t.errorRaw)}</pre></details>` : ''}
       </div>
       <div class="bar ${t.status === 'done' ? 'done' : ''} ${t.status === 'error' ? 'error' : ''}">
         <div style="width:${t.percent || 0}%"></div>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>小茶全网视频下载器</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f4f6f8; color: #1f2733; font-size: 14px; }
+  header { background: #0f766e; color: #fff; padding: 14px 20px; display: flex; align-items: baseline; gap: 12px; }
+  header h1 { font-size: 19px; font-weight: 600; }
+  header span { font-size: 12px; opacity: .85; }
+  main { padding: 16px 20px 90px; max-width: 980px; margin: 0 auto; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  input[type=text] { flex: 1; height: 40px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; }
+  input[type=text]:focus { border-color: #0f766e; }
+  button { height: 40px; padding: 0 18px; border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  button:hover { background: #f1f5f9; }
+  button.primary { background: #0f766e; border-color: #0f766e; color: #fff; font-weight: 600; }
+  button.primary:hover { background: #115e59; }
+  button:disabled { opacity: .55; cursor: default; }
+  button.small { height: 30px; padding: 0 12px; font-size: 13px; }
+  .hint { color: #64748b; font-size: 12px; margin-top: 8px; }
+  .error { color: #b91c1c; font-size: 13px; margin-top: 8px; white-space: pre-wrap; word-break: break-all; }
+  .video { display: flex; gap: 16px; }
+  .video img { width: 240px; height: 135px; object-fit: cover; border-radius: 8px; background: #e2e8f0; flex: none; }
+  .video .meta { flex: 1; min-width: 0; }
+  .video .title { font-size: 16px; font-weight: 600; line-height: 1.45; word-break: break-all; }
+  .video .sub { color: #64748b; font-size: 13px; margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  .chip { height: 34px; padding: 0 14px; border-radius: 17px; }
+  .chip.on { background: #0f766e; border-color: #0f766e; color: #fff; font-weight: 600; }
+  .opts { display: flex; gap: 20px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  label.check { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .pl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .pl-list { max-height: 300px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .pl-item { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+  .pl-item:last-child { border-bottom: none; }
+  .pl-item .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pl-item .d { color: #64748b; font-size: 12px; flex: none; }
+  h2 { font-size: 15px; margin-bottom: 12px; }
+  .task { padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+  .task:last-child { border-bottom: none; }
+  .task .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .task .info { color: #64748b; font-size: 12px; margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .task .info .err { color: #b91c1c; word-break: break-all; }
+  .bar { height: 8px; background: #e2e8f0; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  .bar > div { height: 100%; background: #0f766e; border-radius: 4px; transition: width .3s; }
+  .bar.done > div { background: #16a34a; }
+  .bar.error > div { background: #dc2626; }
+  .task .actions { display: flex; gap: 8px; margin-top: 8px; }
+  .empty { color: #94a3b8; text-align: center; padding: 18px 0; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e2e8f0; padding: 10px 20px; display: flex; gap: 10px; align-items: center; font-size: 13px; flex-wrap: wrap; }
+  footer .dir { color: #475569; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  footer input[type=text] { flex: none; width: 190px; height: 32px; font-size: 13px; }
+  footer button { height: 32px; padding: 0 12px; font-size: 13px; }
+  footer .spacer { flex: 1; }
+  footer .ver { color: #94a3b8; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>小茶全网视频下载器</h1>
+  <span>YouTube / X / TikTok / B站 等上千站点 · yt-dlp 内核</span>
+</header>
+<main>
+  <section class="card">
+    <div class="row">
+      <input type="text" id="url" placeholder="粘贴视频或播放列表链接,回车解析">
+      <button id="pasteBtn">粘贴</button>
+      <button id="parseBtn" class="primary">解析</button>
+    </div>
+    <div class="hint">支持单个视频和播放列表批量。下载 YouTube 等境外站需要先开代理,软件会自动跟随系统代理。</div>
+    <div class="error" id="parseError"></div>
+  </section>
+
+  <section class="card" id="resultCard" style="display:none"></section>
+
+  <section class="card">
+    <h2>下载队列</h2>
+    <div id="taskList"><div class="empty">还没有任务,粘贴链接解析后点下载</div></div>
+  </section>
+</main>
+<footer>
+  <span>保存到</span>
+  <span class="dir" id="saveDir"></span>
+  <button id="chooseDirBtn">选择</button>
+  <button id="openDirBtn">打开</button>
+  <span>代理</span>
+  <input type="text" id="proxy" placeholder="留空=系统代理">
+  <span class="spacer"></span>
+  <span class="ver" id="coreVer">内核 …</span>
+  <button id="updateBtn">更新内核</button>
+</footer>
+<script src="renderer.js"></script>
+</body>
+</html>

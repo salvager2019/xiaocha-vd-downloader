@@ -33,6 +33,8 @@ npm install
 npm run build:win   # 下载内核 + 打包 Windows 版到 dist/
 ```
 
-## 许可
+## 版权与许可
 
-MIT。yt-dlp 为 Unlicense,ffmpeg 为 GPL/LGPL(essentials 版),各自遵循其许可。
+版权所有 © 小茶软件说
+
+本软件以 MIT 许可开源(见 LICENSE 文件)。yt-dlp 为 Unlicense,ffmpeg 为 GPL/LGPL(essentials 版),各自遵循其许可。
